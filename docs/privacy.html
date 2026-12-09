@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy - PhraseDock</title>
+<meta name="description" content="PhraseDock privacy policy: no data collection, everything stays on your computer.">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root { --bg:#0b111b; --panel:#121b29; --line:#263449; --text:#e8edf4; --muted:#8b99ad; --accent2:#60a5fa; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); line-height:1.7; font:16px/1.7 "Segoe UI",system-ui,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:40px 20px 80px; }
+  a { color:var(--accent2); }
+  .back { display:inline-block; margin-bottom:24px; font-size:14px; }
+  h1 { font-size:32px; margin-bottom:6px; }
+  h2 { font-size:20px; margin:32px 0 8px; }
+  p, ul, table { margin:10px 0; }
+  em { color:var(--muted); }
+  ul { padding-left:22px; } li { margin:4px 0; }
+  code { background:var(--panel); border:1px solid var(--line); padding:1px 6px; border-radius:5px; font-size:.9em; word-break:break-all; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .n { padding-left:4px; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">&larr; PhraseDock</a>
+<h1>Privacy Policy</h1>
+<p><em>Last updated: 2026-12-09</em></p>
+<p>PhraseDock is a free, open-source Windows app (MIT licence) that stores your quick phrases on your computer and pastes them into the chat app or browser you are using. <strong>It does not collect, sell or share any personal data.</strong></p>
+<h2>Summary</h2>
+<ul>
+<li>No account, no sign-in, no advertising, no analytics, no telemetry and no crash reporting.</li>
+<li>Your phrases, images and settings stay on your computer. They are never uploaded.</li>
+<li>The app makes network connections only to check for and download updates, and only when you click the button (details below).</li>
+</ul>
+<h2>Data that stays on your computer</h2>
+<table>
+<thead><tr><th>What</th><th>Where</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Your categories, phrases and settings</td><td><code>%APPDATA%\phrasedock\phrasedock.json</code></td><td>So your phrases are there next time</td></tr>
+<tr><td>Images you attach to phrases</td><td><code>%APPDATA%\phrasedock\images\</code></td><td>So image phrases can be sent</td></tr>
+<tr><td>Backups and Excel exports you create</td><td>The place you choose</td><td>Only when you export</td></tr>
+</tbody></table>
+<p>PhraseDock never reads your chat messages. To attach itself beside a chat app or browser it only reads the name, position and window title of the program in front. That information is used on the spot and is not stored or sent anywhere. To send a phrase it briefly places the phrase on the Windows clipboard, presses paste (and Enter if you turned that on), then restores your previous clipboard text (setting "Auto-restore Previous Clipboard Text").</p>
+<p>Uninstalling the app keeps your data folder so a reinstall finds your phrases. To remove everything, delete <code>%APPDATA%\phrasedock</code> or use Settings &gt; Basic &gt; Danger Zone before uninstalling.</p>
+<h2>Network connections</h2>
+<p>PhraseDock connects to the internet only in these cases:</p>
+<p class="n">1. <strong>Check for updates</strong> (Settings &gt; About), only when you click it. The app asks <code>api.github.com</code> for the latest PhraseDock release. GitHub receives the normal technical information any website receives (your IP address and a "PhraseDock-updater" user agent). No phrases or personal data are sent.</p>
+<p class="n">2. <strong>Download and install an update</strong>, only when you click it. The installer is downloaded from <code>github.com/leonillus7cub/PhraseDock/releases</code>, its checksum is verified, and then it is run.</p>
+<p class="n">3. <strong>Links</strong> (Website, GitHub, Report an issue) open in your normal browser, only when you click them.</p>
+<p>GitHub's own privacy statement applies to those requests: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement</a></p>
+<h2>The website</h2>
+<p>The project website (<a href="https://phrasedock.vercel.app">https://phrasedock.vercel.app</a>) is a static page hosted on Vercel. To show the newest version number and the right download link, your browser asks <code>api.github.com</code> for the latest release. The site has no cookies, no analytics and no tracking. Vercel and GitHub may keep ordinary server logs under their own policies.</p>
+<h2>Children</h2>
+<p>PhraseDock does not collect data from anyone, including children.</p>
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be published in this file with a new date.</p>
+<h2>Contact</h2>
+<p>Open an issue at <a href="https://github.com/leonillus7cub/PhraseDock/issues">https://github.com/leonillus7cub/PhraseDock/issues</a></p>
+</main>
+</body>
+</html>

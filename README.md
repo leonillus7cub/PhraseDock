@@ -30,6 +30,10 @@ The site is the static folder `docs/`, hosted on Vercel at https://phrasedock.ve
 
 Upload the installer from `release/PhraseDock Setup <version>.exe` as an asset of a GitHub Release so the Download button works.
 
+## Privacy
+
+PhraseDock collects no data. Everything stays on your computer. See the [Privacy Policy](PRIVACY.md) ([web version](https://phrasedock.vercel.app/privacy.html)).
+
 ## License
 
 [MIT](LICENSE) © Morm Borenn
