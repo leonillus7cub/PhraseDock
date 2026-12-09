@@ -24,7 +24,7 @@ export const extra = {
     dockHint: '未启用任何程序时，面板吸附在屏幕边缘；启用程序后，面板跟随这些程序，其他情况下隐藏。',
     noApps: '还没有程序，请添加正在运行的程序。',
     importExcel: '导入 .xlsx', exportExcel: '导出 .xlsx', importBackup: '导入备份', exportBackup: '导出备份',
-    excel: 'Excel（分类、话术两列）', fullBackup: '完整备份（话术 + 设置）',
+    excel: 'Excel（A：分类，B：标题，C：内容）', fullBackup: '完整备份（话术 + 设置）',
     hotkeysTitle: 'F1-F10 快捷键设置', enableHotkeys: '启用 F1-F10 快捷键',
     hotkeysGlobal: '全局生效（默认：仅面板可见时）', hotkeysPreview: '按下时预览内容',
     hotkeysHint: 'F1 发送所选分类的第 1 条，F2 发送第 2 条，依此类推。',

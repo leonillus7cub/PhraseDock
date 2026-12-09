@@ -3,6 +3,7 @@ const path = require('path')
 const fs = require('fs')
 const XLSX = require('xlsx')
 const { Store, uid } = require('./store')
+const { parseRows, readSheet, writeSheet } = require('./excel')
 const { Helper, listRunningApps } = require('./helper')
 
 if (!app.requestSingleInstanceLock()) app.quit()
@@ -553,12 +554,7 @@ function registerIpc() {
       filters: [{ name: 'Excel', extensions: ['xlsx'] }],
     })
     if (r.canceled) return { canceled: true }
-    const rows = [['Category', 'Phrase', 'Title', 'Color']]
-    store.get().categories.forEach((c) => c.phrases.forEach((p) => rows.push([c.name, p.text, p.title || '', p.color || ''])))
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Phrases')
-    XLSX.writeFile(wb, r.filePath)
-    return { ok: true, count: rows.length - 1 }
+    return { ok: true, count: writeSheet(r.filePath, store.get().categories) }
   })
 
   ipcMain.handle('backup:importExcel', async () => {
@@ -568,19 +564,14 @@ function registerIpc() {
     })
     if (r.canceled) return { canceled: true }
     try {
-      const wb = XLSX.readFile(r.filePaths[0])
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 })
+      const parsed = parseRows(readSheet(r.filePaths[0]))
       const cats = store.get().categories.map((c) => ({ ...c, phrases: [...c.phrases] }))
-      let count = 0
-      rows.forEach((row, i) => {
-        const [name, text, title = '', color = ''] = row.map((v) => (v == null ? '' : String(v).trim()))
-        if (!name || !text) return
-        if (i === 0 && name.toLowerCase() === 'category') return // header row
-        let cat = cats.find((c) => c.name === name)
-        if (!cat) cats.push((cat = { id: uid(), name, phrases: [] }))
-        cat.phrases.push({ id: uid(), text, title, color })
-        count++
-      })
+      for (const p of parsed) {
+        let cat = cats.find((c) => c.name === p.category)
+        if (!cat) cats.push((cat = { id: uid(), name: p.category, phrases: [] }))
+        cat.phrases.push({ id: uid(), text: p.text, title: p.title, color: p.color, image: '' })
+      }
+      const count = parsed.length
       store.update({ categories: cats })
       broadcast('data:changed', store.get())
       return { ok: true, count }
@@ -599,11 +590,7 @@ function registerIpc() {
       filters: [{ name: 'Excel', extensions: ['xlsx'] }],
     })
     if (r.canceled) return { canceled: true }
-    const rows = [['Category', 'Phrase', 'Title', 'Color'], ...cat.phrases.map((p) => [cat.name, p.text, p.title || '', p.color || ''])]
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Phrases')
-    XLSX.writeFile(wb, r.filePath)
-    return { ok: true, count: cat.phrases.length }
+    return { ok: true, count: writeSheet(r.filePath, [cat]) }
   })
 
   ipcMain.handle('export:phrase', async (e, p) => {

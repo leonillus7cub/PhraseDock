@@ -28,7 +28,7 @@ const dict = {
     noApps: 'No programs yet. Add one that is running.',
     importExcel: 'Import .xlsx', exportExcel: 'Export .xlsx',
     importBackup: 'Import backup', exportBackup: 'Export backup',
-    excel: 'Excel (Category, Phrase columns)', fullBackup: 'Full backup (phrases + settings)',
+    excel: 'Excel (A: Category, B: Title, C: Content)', fullBackup: 'Full backup (phrases + settings)',
     hotkeysTitle: 'F1-F10 Hotkey Settings',
     enableHotkeys: 'Enable F1-F10 Hotkeys',
     hotkeysGlobal: 'Global Effect (Default: Only While Dock Is Visible)',
