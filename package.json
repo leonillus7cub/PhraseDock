@@ -1,6 +1,6 @@
 {
   "name": "phrasedock",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A quick-phrase dock: click a phrase, it types into whatever app you were using.",
   "main": "electron/main.js",
   "type": "commonjs",
