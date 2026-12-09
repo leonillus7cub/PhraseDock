@@ -3,6 +3,7 @@ import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { t } from '../i18n'
 import { COLORS } from '../colors'
 import { thumb } from '../images'
+import EmojiPicker from './EmojiPicker.vue'
 
 // kind: 'phrase' (title + colour + content) | 'category' (single line) | 'confirm' (no input)
 // For 'phrase', `value` is { title, text, color }.
@@ -17,8 +18,6 @@ const imageError = ref('')
 const field = ref(null)
 const titleEl = ref(null)
 const pickerFor = ref(null) // 'title' | 'text' | null
-
-const EMOJIS = '😀 😁 😂 🙂 😉 😊 😍 🥰 😎 🤝 👍 🙏 👋 ✅ ❌ ⚠️ 💰 💳 🏦 📞 📅 ⏰ 🎉 🔥 ⭐ ❤️ 📌 📎 🔒 📲'.split(' ')
 
 onMounted(async () => {
   window.api.setFocusable(true) // we need the keyboard now
@@ -104,9 +103,7 @@ function save() {
         </div>
 
         <!-- emoji picker -->
-        <div v-if="pickerFor" class="mb-2 grid grid-cols-10 gap-0.5 rounded-lg border border-line bg-panel2 p-1.5 text-lg">
-          <button v-for="e in EMOJIS" :key="e" class="rounded p-0.5 hover:bg-accent/30" @click="pickEmoji(e)">{{ e }}</button>
-        </div>
+        <EmojiPicker v-if="pickerFor" class="mb-2" @pick="pickEmoji" />
 
         <!-- attached image -->
         <div v-if="image" class="mb-2 flex items-center gap-2 rounded-lg border border-line bg-bg p-1.5">
@@ -127,14 +124,20 @@ function save() {
         />
       </template>
 
-      <input
-        v-else
-        ref="field"
-        v-model="text"
-        :placeholder="t('categoryName')"
-        class="mb-4 w-full rounded-lg border border-line bg-bg p-2 text-[13px] outline-none focus:border-accent"
-        @keydown.enter="save"
-      />
+      <template v-else>
+        <div class="mb-2 flex items-center rounded-lg border border-line bg-bg focus-within:border-accent">
+          <input
+            ref="field"
+            v-model="text"
+            :placeholder="t('categoryName')"
+            class="min-w-0 flex-1 bg-transparent p-2 text-[13px] outline-none"
+            @keydown.enter="save"
+          />
+          <button class="px-2 text-base" :title="t('insertEmoji')" @click="pickerFor = pickerFor ? null : 'text'">☺</button>
+        </div>
+        <EmojiPicker v-if="pickerFor" class="mb-2" @pick="pickEmoji" />
+        <div class="mb-2" />
+      </template>
 
       <div class="flex justify-end gap-2 text-[13px]">
         <button class="rounded-md border border-line px-3 py-1.5 hover:bg-panel2" @click="emit('cancel')">

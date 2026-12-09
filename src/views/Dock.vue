@@ -142,33 +142,35 @@ onMounted(() => addEventListener('keydown', onKeydown))
 // ---- helpers on a right-click target: { type: 'phrase'|'category', cat, id? }
 const phraseOf = (target) => target.cat.phrases.find((p) => p.id === target.id)
 
-// ---- context menu: right-click a phrase, a category chip, or empty space
+// ---- context menus. Each area only offers its own actions:
+//   category tabs / empty tab area -> category actions     phrase rows / empty list area -> phrase actions
 function openMenu(e, target) {
   e.preventDefault()
   const isPhrase = target?.type === 'phrase'
   const isCat = target?.type === 'category'
-  const exportCat = () => api.exportCategory((target?.cat || active.value).id).then(reportExport)
+  const inCategoryArea = isCat || target?.type === 'category-area'
   const items = []
 
+  if (inCategoryArea) {
+    items.push({ label: t('addCategory'), action: addCategory })
+    if (isCat) {
+      items.push({ label: t('editCategory'), action: () => editTarget(target) })
+      items.push({ label: t('export'), children: [{ label: t('exportCategory'), action: () => api.exportCategory(target.cat.id).then(reportExport) }] })
+      items.push({ label: t('deleteCategory'), danger: true, action: () => deleteTarget(target) })
+    }
+    return showNativeMenu(items)
+  }
+
+  // phrase area (a phrase row, or the empty space under the list)
   if (isPhrase)
     items.push({ label: t('copyContent'), action: () => (api.copyText(phraseOf(target).text), flashToast(t('copied'), 900)) })
-
-  items.push({
-    label: t('add2'),
-    children: [
-      { label: t('addPhrase'), action: addPhrase },
-      { label: t('addCategory'), action: addCategory },
-    ],
-  })
-
+  items.push({ label: t('addPhrase'), action: addPhrase })
   if (isPhrase) {
     items.push({ label: t('editPhrase2'), action: () => editTarget(target) })
     items.push({ label: t('copy'), action: () => (phraseClip.value = { phrase: { ...phraseOf(target) }, cut: false, from: target.cat.id }) })
     items.push({ label: t('cut'), action: () => (phraseClip.value = { phrase: { ...phraseOf(target) }, cut: true, from: target.cat.id }) })
   }
-  if (isCat) items.push({ label: t('editCategory'), action: () => editTarget(target) })
   if (phraseClip.value) items.push({ label: t('paste'), action: pastePhrase })
-
   if (isPhrase) {
     const cur = phraseOf(target).color || ''
     items.push({
@@ -179,21 +181,11 @@ function openMenu(e, target) {
       ],
     })
   }
-  if (!isCat) items.push({ label: t('dragSort'), checked: sortMode.value, action: () => (sortMode.value = !sortMode.value) })
-
-  items.push({
-    label: t('export'),
-    children: [
-      ...(isPhrase
-        ? [{ label: t('exportPhrase'), action: () => api.exportPhrase({ title: phraseOf(target).title, text: phraseOf(target).text }).then(reportExport) }]
-        : []),
-      { label: t('exportCategory'), action: exportCat },
-    ],
-  })
-
-  if (isPhrase) items.push({ label: t('deletePhrase'), danger: true, action: () => deleteTarget(target) })
-  if (isCat) items.push({ label: t('deleteCategory'), danger: true, action: () => deleteTarget(target) })
-
+  items.push({ label: t('dragSort'), checked: sortMode.value, action: () => (sortMode.value = !sortMode.value) })
+  if (isPhrase) {
+    items.push({ label: t('export'), children: [{ label: t('exportPhrase'), action: () => api.exportPhrase({ title: phraseOf(target).title, text: phraseOf(target).text }).then(reportExport) }] })
+    items.push({ label: t('deletePhrase'), danger: true, action: () => deleteTarget(target) })
+  }
   showNativeMenu(items)
 }
 
@@ -363,7 +355,7 @@ const rowStyle = (row) => ({
       class="shrink-0 gap-1.5 overflow-y-auto p-2"
       :style="{ fontSize: s.categoryFontSize + 'px', ...(navH ? { height: navH + 'px' } : {}) }"
       :class="s.categoryGrid ? 'grid grid-cols-3' : 'flex flex-wrap'"
-      @contextmenu="openMenu($event, null)"
+      @contextmenu="openMenu($event, { type: 'category-area' })"
     >
       <button
         v-for="c in state.categories"
@@ -407,7 +399,7 @@ const rowStyle = (row) => ({
     </div>
 
     <!-- phrase list -->
-    <main class="min-h-0 flex-1 overflow-y-auto" @contextmenu="openMenu($event, null)">
+    <main class="min-h-0 flex-1 overflow-y-auto" @contextmenu="openMenu($event, { type: 'phrase-area' })">
       <ul v-if="rows.length">
         <li
           v-for="(row, i) in rows"

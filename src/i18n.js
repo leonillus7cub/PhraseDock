@@ -56,7 +56,7 @@ const dict = {
     aboutWebsite: 'Website', aboutGithub: 'GitHub', aboutDownload: 'Check for updates', aboutIssue: 'Report an issue',
     aboutTips: 'Quick tips',
     tip1: 'Click a phrase (or its front send button) to paste it into the chat app you were using. Turn on "Press Enter after sending" to send the message too.',
-    tip2: 'Right-click a phrase, a category tab or empty space for the full menu: add, edit, copy, colour, sort, export.',
+    tip2: 'Right-click a phrase for phrase actions (add, edit, copy, colour, export, delete), or a category tab for category actions (add, rename, export, delete).',
     tip3: 'Drag the line under the category tabs to resize that area, and drag the outer edge of the panel to change its width.',
     tip4: 'Turn on the Hotkey tab and F1 - F10 will send the first ten phrases of the selected category.',
     tip5: 'Add images to a phrase with the picture button in the editor, or paste one with Ctrl+V.',
@@ -68,6 +68,7 @@ const dict = {
     updInstall: 'Download and install', updDownloading: 'Downloading update', updVerifying: 'Verifying download',
     updInstalling: 'Installing, PhraseDock will restart', updRestart: 'The app closes for a moment and reopens by itself.',
     updFailed: 'Update failed:',
+    searchEmoji: 'Search emoji', recentEmoji: 'Recent', noRecent: 'No recent emoji yet', noResults: 'No emoji found',
     themeSystem: 'Follow system', themeMidnight: 'Midnight (black)', themeNord: 'Nord', themeForest: 'Forest', themeRose: 'Rose', themeSepia: 'Sepia',
   },
   km: {

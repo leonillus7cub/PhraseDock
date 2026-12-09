@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import Check from '../components/Check.vue'
 import iconUrl from '../assets/icon.png'
 import { playSound } from '../sound'
+import Icon from '../components/Icon.vue'
 import { LANGUAGES } from '../locales'
 import { THEMES } from '../themes'
 
@@ -273,10 +274,10 @@ const btnCls = 'inline-flex items-center gap-2 rounded-md border border-line bg-
           </section>
 
           <section class="flex flex-wrap gap-2 text-[13px]">
-            <button :class="btnCls" @click="api.openLink('https://phrasedock.vercel.app')">🌐 {{ t('aboutWebsite') }}</button>
-            <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock')">⌥ {{ t('aboutGithub') }}</button>
-            <button :class="btnCls" @click="checkUpdate" :disabled="upd.phase === 'checking' || upd.busy">⬇ {{ t('aboutDownload') }}</button>
-            <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock/issues')">⚑ {{ t('aboutIssue') }}</button>
+            <button :class="btnCls" @click="api.openLink('https://phrasedock.vercel.app')"><Icon name="globe" /> {{ t('aboutWebsite') }}</button>
+            <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock')"><Icon name="github" /> {{ t('aboutGithub') }}</button>
+            <button :class="btnCls" @click="checkUpdate" :disabled="upd.phase === 'checking' || upd.busy"><Icon name="download" /> {{ t('aboutDownload') }}</button>
+            <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock/issues')"><Icon name="flag" /> {{ t('aboutIssue') }}</button>
           </section>
 
           <!-- update status / progress -->
@@ -287,7 +288,7 @@ const btnCls = 'inline-flex items-center gap-2 rounded-md border border-line bg-
             <template v-else-if="upd.phase === 'available'">
               <p class="font-medium">{{ t('updAvailable') }}: {{ upd.info.latest }} <span class="font-normal text-muted">({{ (upd.info.size / 1048576).toFixed(0) }} MB)</span></p>
               <p class="mt-1 text-xs text-muted">{{ t('updKeep') }}</p>
-              <button :class="btnCls" class="mt-3 !border-accent !bg-accent/20" @click="installUpdate">⬇ {{ t('updInstall') }}</button>
+              <button :class="btnCls" class="mt-3 !border-accent !bg-accent/20" @click="installUpdate"><Icon name="download" /> {{ t('updInstall') }}</button>
             </template>
             <template v-else>
               <p class="mb-2 flex items-center gap-2 font-medium"><span class="spin" />{{ upd.phase === 'downloading' ? t('updDownloading') : upd.phase === 'verifying' ? t('updVerifying') : t('updInstalling') }} <span class="font-normal text-muted">{{ Math.round(upd.percent) }}%</span></p>
@@ -310,7 +311,7 @@ const btnCls = 'inline-flex items-center gap-2 rounded-md border border-line bg-
             <h3 class="mb-2 font-medium">{{ t('aboutTech') }}</h3>
             <p class="text-muted">Electron {{ info.electron }} · Chromium {{ info.chrome }} · Node {{ info.node }} · {{ info.platform }}</p>
             <p class="mt-1.5 break-all text-muted">{{ t('dataFile') }}: {{ info.dataFile }}</p>
-            <button :class="btnCls" class="mt-3" @click="api.showDataFile()">📂 {{ t('showDataFile') }}</button>
+            <button :class="btnCls" class="mt-3" @click="api.showDataFile()"><Icon name="folder" /> {{ t('showDataFile') }}</button>
           </section>
         </template>
       </main>
