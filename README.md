@@ -1,0 +1,31 @@
+# PhraseDock
+
+A free quick-phrase dock for Windows. Keep your reply phrases beside Telegram, WhatsApp, WeChat and other chat apps, and send any of them with one click.
+
+**Website:** https://leonillus7cub.github.io/PhraseDock/ · **Download:** [latest release](https://github.com/leonillus7cub/PhraseDock/releases/latest)
+
+![PhraseDock panel](docs/img/dock.png)
+
+## Features
+- One-click send: pastes the phrase into the chat box, optionally presses Enter
+- Docks beside the chat window (left or right) and hides when you switch apps; tray icon to show/hide
+- Text and image phrases, categories, colours, drag-to-sort, right-click menu
+- F1–F10 hotkeys, `{date}` `{time}` `{clipboard}` variables
+- 6 languages, 8 themes, JSON / Excel backup
+- Data stays in a local file (`%APPDATA%\phrasedock`)
+
+## Develop
+```powershell
+git clone https://github.com/leonillus7cub/PhraseDock.git
+cd PhraseDock
+npm install
+npm run dev     # run with hot reload
+npm run dist    # build the Windows installer into ./release
+```
+
+Stack: Electron 33, Vue 3, Vite 6, Tailwind CSS v4. `electron/` is the main process (tray, docking, sending); `src/` is the UI.
+
+## Publishing the website
+The site is the static folder `docs/`. In the GitHub repo go to **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/docs`.
+
+Upload the installer from `release/PhraseDock Setup <version>.exe` as an asset of a GitHub Release so the Download button works.

@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+
+/* Theme colours live in CSS variables so Dark/Light is one attribute on <html>. */
+:root,
+[data-theme='dark'] {
+  --bg: #0e1520;
+  --panel: #172130;
+  --panel2: #1e2a3b;
+  --border: #2a3749;
+  --text: #e8edf4;
+  --muted: #8794a7;
+  --accent: #3b82f6;
+  --danger: #f05252;
+}
+[data-theme='light'] {
+  --bg: #f3f5f9;
+  --panel: #ffffff;
+  --panel2: #e9edf4;
+  --border: #d5dce8;
+  --text: #1b2433;
+  --muted: #66748a;
+  --accent: #2563eb;
+  --danger: #dc2626;
+}
+
+[data-theme='midnight'] {
+  --bg: #000000; --panel: #0b0d12; --panel2: #151922; --border: #232834;
+  --text: #eef1f6; --muted: #7c8697; --accent: #6366f1; --danger: #f05252;
+}
+[data-theme='nord'] {
+  --bg: #2e3440; --panel: #3b4252; --panel2: #434c5e; --border: #4c566a;
+  --text: #eceff4; --muted: #9aa5b8; --accent: #88c0d0; --danger: #bf616a;
+}
+[data-theme='forest'] {
+  --bg: #0f1a14; --panel: #16251c; --panel2: #1e3326; --border: #2b4535;
+  --text: #e6f2ea; --muted: #86a393; --accent: #34d399; --danger: #f05252;
+}
+[data-theme='rose'] {
+  --bg: #fdf2f5; --panel: #ffffff; --panel2: #fbe4ea; --border: #f0ccd6;
+  --text: #3a1d27; --muted: #8f6473; --accent: #e11d63; --danger: #dc2626;
+}
+[data-theme='sepia'] {
+  --bg: #f4ecd8; --panel: #fbf5e6; --panel2: #ebe0c5; --border: #d8c9a6;
+  --text: #3b2f1e; --muted: #85755a; --accent: #b45309; --danger: #b91c1c;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+input,
+textarea {
+  user-select: text;
+}
+
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* thin scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes flash {
+  from {
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+.flash {
+  animation: flash 0.45s ease-out;
+}
