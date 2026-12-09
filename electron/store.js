@@ -20,6 +20,8 @@ const DEFAULT_SETTINGS = {
   categoryFontSize: 12,
   listFontSize: 12,
   dockPosition: 'right', // left | off | right
+  dockWidth: 340, // panel width in px (drag the edge to change)
+  categoryAreaHeight: 0, // px height of the category tabs area, 0 = fit the tabs
   dockApps: [], // [{ name: 'chrome', label: 'Chrome', enabled: true }]
   hotkeysEnabled: false,
   hotkeysGlobal: false,

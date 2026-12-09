@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
-import { state, saveCategories, uid } from '../state'
+import { state, saveCategories, saveSettings, uid } from '../state'
 import { t } from '../i18n'
 import { thumb } from '../images'
 import { COLORS } from '../colors'
@@ -49,6 +49,48 @@ function flashToast(msg, ms = 1600) {
   toast.value = msg
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => (toast.value = ''), ms)
+}
+
+// ---- resizable layout: drag the line under the category tabs, and drag the panel's outer edge
+const navEl = ref(null)
+const navH = ref(Number(state.settings.categoryAreaHeight) || 0)
+watch(() => state.settings.categoryAreaHeight, (v) => (navH.value = Number(v) || 0))
+function startNavDrag(e) {
+  e.preventDefault()
+  const startY = e.clientY
+  const startH = navEl.value.offsetHeight
+  const max = Math.round(window.innerHeight * 0.7)
+  const move = (ev) => (navH.value = Math.min(max, Math.max(36, Math.round(startH + ev.clientY - startY))))
+  const up = () => {
+    removeEventListener('pointermove', move)
+    removeEventListener('pointerup', up)
+    saveSettings({ categoryAreaHeight: navH.value })
+  }
+  addEventListener('pointermove', move)
+  addEventListener('pointerup', up)
+}
+function resetNav() {
+  navH.value = 0
+  saveSettings({ categoryAreaHeight: 0 })
+}
+const gripOnLeft = computed(() => s.value.dockPosition === 'left')
+function startWidthDrag(e) {
+  e.preventDefault()
+  const el = e.currentTarget
+  el.setPointerCapture(e.pointerId) // keep receiving move/up even when the cursor outruns the window
+  const startX = e.screenX
+  const startW = window.innerWidth
+  const widthAt = (ev) => startW + (gripOnLeft.value ? startX - ev.screenX : ev.screenX - startX)
+  const move = (ev) => api.setDockWidth(widthAt(ev))
+  const up = (ev) => {
+    el.removeEventListener('pointermove', move)
+    el.removeEventListener('pointerup', up)
+    el.removeEventListener('pointercancel', up)
+    api.setDockWidth(widthAt(ev), true)
+  }
+  el.addEventListener('pointermove', move)
+  el.addEventListener('pointerup', up)
+  el.addEventListener('pointercancel', up)
 }
 
 // ---- sending: the front button ALWAYS sends; clicking the row follows the Settings choice
@@ -279,6 +321,12 @@ const rowStyle = (row) => ({
 
 <template>
   <div class="relative flex h-full flex-col" @contextmenu.prevent>
+    <!-- drag the outer edge to change the panel width -->
+    <div
+      class="absolute inset-y-0 z-30 w-1.5 cursor-ew-resize hover:bg-accent/40"
+      :class="gripOnLeft ? 'left-0' : 'right-0'"
+      @pointerdown="startWidthDrag"
+    />
     <!-- title bar -->
     <header class="drag flex h-8 shrink-0 items-center justify-between border-b border-line bg-panel pl-3">
       <span class="text-xs font-semibold tracking-wide">PhraseDock</span>
@@ -309,9 +357,10 @@ const rowStyle = (row) => ({
 
     <!-- categories -->
     <nav
-      class="shrink-0 gap-1.5 border-b border-line p-2"
+      ref="navEl"
+      class="shrink-0 gap-1.5 overflow-y-auto p-2"
+      :style="{ fontSize: s.categoryFontSize + 'px', ...(navH ? { height: navH + 'px' } : {}) }"
       :class="s.categoryGrid ? 'grid grid-cols-3' : 'flex flex-wrap'"
-      :style="{ fontSize: s.categoryFontSize + 'px' }"
       @contextmenu="openMenu($event, null)"
     >
       <button
@@ -330,6 +379,15 @@ const rowStyle = (row) => ({
         {{ c.name }}
       </button>
     </nav>
+    <!-- drag this line up / down to make the category area taller or shorter (double-click = fit) -->
+    <div
+      class="group relative z-10 h-2 shrink-0 cursor-ns-resize border-b border-line bg-transparent hover:bg-accent/30"
+      :title="t('dragToResize')"
+      @pointerdown="startNavDrag"
+      @dblclick="resetNav"
+    >
+      <span class="absolute top-1/2 left-1/2 h-0.5 w-8 -translate-x-1/2 -translate-y-1/2 rounded bg-line group-hover:bg-accent" />
+    </div>
 
     <!-- search (top, only when opened and not docked to the bottom) -->
     <div v-if="searchOpen && !s.bottomSearch" class="shrink-0 border-b border-line p-2">

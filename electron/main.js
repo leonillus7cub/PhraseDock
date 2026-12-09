@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, clipboard, dialog, globalShortcut, screen, Tray, Menu, nativeImage, nativeTheme } = require('electron')
+const { app, BrowserWindow, ipcMain, clipboard, dialog, globalShortcut, screen, Tray, Menu, nativeImage, nativeTheme, shell } = require('electron')
 const path = require('path')
 const fs = require('fs')
 const XLSX = require('xlsx')
@@ -33,7 +33,7 @@ function load(win, route) {
 function createDock() {
   const s = store.settings
   dock = new BrowserWindow({
-    width: 340,
+    width: Math.min(700, Math.max(260, Number(s.dockWidth) || 340)),
     height: 760,
     minWidth: 260,
     minHeight: 300,
@@ -53,6 +53,11 @@ function createDock() {
   dock.once('ready-to-show', () => {
     // docked mode is shown/hidden by tick(); only the free-floating mode shows itself
     if (s.dockPosition === 'off' && !s.hideOnStartup) dock.showInactive()
+  })
+  // resizing with the window's own edge (native) also counts: remember the width
+  dock.on('resized', () => {
+    const w = dock.getBounds().width
+    if (w !== store.settings.dockWidth) store.update({ settings: { dockWidth: w } })
   })
   dock.on('minimize', () => dock.setSkipTaskbar(store.settings.hideTaskbarWhenMinimized))
   dock.on('restore', () => dock.setSkipTaskbar(false))
@@ -473,6 +478,20 @@ function registerIpc() {
     open = !open
     tick()
   })
+  // drag the panel's outer edge: renderer sends the wanted width, we resize and re-dock at once
+  ipcMain.on('dock:setWidth', (e, w, save) => {
+    if (!dock || dock.isDestroyed()) return
+    const width = Math.min(700, Math.max(260, Math.round(Number(w) || 340)))
+    const b = dock.getBounds()
+    if (width !== b.width) {
+      dock.setBounds({ ...b, width })
+      lastB.delete(dock)
+      if (store.settings.dockPosition !== 'off') tick()
+    }
+    // saved on every change (the store batches writes), so it persists even if the drag's release is missed
+    if (width !== store.settings.dockWidth) store.update({ settings: { dockWidth: width } })
+  })
+
   ipcMain.on('dock:close', () => {
     open = false
     tick()
@@ -601,7 +620,20 @@ function registerIpc() {
     return { ok: true }
   })
 
-  ipcMain.handle('app:info', () => ({ version: app.getVersion(), dataFile: store.file }))
+  ipcMain.handle('app:info', () => ({
+    version: app.getVersion(),
+    dataFile: store.file,
+    electron: process.versions.electron,
+    chrome: process.versions.chrome,
+    node: process.versions.node,
+    platform: process.platform + ' ' + process.arch,
+  }))
+  // only our own pages can be opened from the app
+  const LINKS = ['https://phrasedock.vercel.app', 'https://github.com/leonillus7cub/PhraseDock']
+  ipcMain.on('app:open', (e, url) => {
+    if (typeof url === 'string' && LINKS.some((l) => url === l || url.startsWith(l + '/'))) shell.openExternal(url)
+  })
+  ipcMain.on('app:showData', () => shell.showItemInFolder(store.file))
 }
 
 // ---------- boot ----------

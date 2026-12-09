@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { state, saveSettings } from '../state'
 import { t } from '../i18n'
 import Check from '../components/Check.vue'
+import iconUrl from '../assets/icon.png'
 import { LANGUAGES } from '../locales'
 import { THEMES } from '../themes'
 
@@ -67,7 +68,7 @@ async function run(fn, doneWord) {
   else status.value = `${t(doneWord)} ${r.count ?? ''} ${r.count != null ? t('items') : ''}`.trim()
 }
 
-const info = ref({ version: '', dataFile: '' })
+const info = ref({ version: '', dataFile: '', electron: '', chrome: '', node: '', platform: '' })
 api.info().then((i) => (info.value = i))
 
 const inputCls =
@@ -242,11 +243,35 @@ const btnCls = 'inline-flex items-center gap-2 rounded-md border border-line bg-
 
         <!-- ABOUT -->
         <template v-else>
-          <section class="space-y-2 rounded-lg border border-line bg-panel p-4 text-[13px]">
-            <h3 class="text-base font-semibold">PhraseDock</h3>
-            <p class="text-muted">{{ t('version') }}: {{ info.version }}</p>
-            <p class="break-all text-muted">{{ t('dataFile') }}: {{ info.dataFile }}</p>
-            <p class="pt-2">{{ t('variables') }}</p>
+          <section class="flex items-center gap-4 rounded-lg border border-line bg-panel p-4">
+            <img :src="iconUrl" alt="" class="size-16 rounded-2xl" />
+            <div class="min-w-0">
+              <h3 class="text-lg font-semibold">PhraseDock</h3>
+              <p class="text-[13px] text-muted">{{ t('aboutTagline') }}</p>
+              <p class="mt-0.5 text-xs text-muted">{{ t('version') }} {{ info.version }} · {{ t('openSource') }}</p>
+            </div>
+          </section>
+
+          <section class="flex flex-wrap gap-2 text-[13px]">
+            <button :class="btnCls" @click="api.openLink('https://phrasedock.vercel.app')">🌐 {{ t('aboutWebsite') }}</button>
+            <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock')">⌥ {{ t('aboutGithub') }}</button>
+            <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock/releases/latest')">⬇ {{ t('aboutDownload') }}</button>
+            <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock/issues')">⚑ {{ t('aboutIssue') }}</button>
+          </section>
+
+          <section class="rounded-lg border border-line bg-panel p-4 text-[13px]">
+            <h3 class="mb-2 font-medium">{{ t('aboutTips') }}</h3>
+            <ul class="space-y-1.5 text-muted">
+              <li v-for="k in ['tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tip6']" :key="k" class="flex gap-2"><span class="text-accent">•</span>{{ t(k) }}</li>
+            </ul>
+            <p class="mt-3">{{ t('variables') }}</p>
+          </section>
+
+          <section class="rounded-lg border border-line bg-panel p-4 text-[13px]">
+            <h3 class="mb-2 font-medium">{{ t('aboutTech') }}</h3>
+            <p class="text-muted">Electron {{ info.electron }} · Chromium {{ info.chrome }} · Node {{ info.node }} · {{ info.platform }}</p>
+            <p class="mt-1.5 break-all text-muted">{{ t('dataFile') }}: {{ info.dataFile }}</p>
+            <button :class="btnCls" class="mt-3" @click="api.showDataFile()">📂 {{ t('showDataFile') }}</button>
           </section>
         </template>
       </main>

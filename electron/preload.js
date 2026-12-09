@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('api', {
   setFocusable: (on) => ipcRenderer.send('win:focusable', on),
 
   wipeData: () => ipcRenderer.invoke('data:wipe'),
+  setDockWidth: (w, save) => ipcRenderer.send('dock:setWidth', w, !!save),
   pickImage: () => ipcRenderer.invoke('image:pick'),
   imageFromClipboard: () => ipcRenderer.invoke('image:fromClipboard'),
   imageThumb: (name) => ipcRenderer.invoke('image:thumb', name),
@@ -33,4 +34,6 @@ contextBridge.exposeInMainWorld('api', {
   exportExcel: () => ipcRenderer.invoke('backup:exportExcel'),
   importExcel: () => ipcRenderer.invoke('backup:importExcel'),
   info: () => ipcRenderer.invoke('app:info'),
+  openLink: (url) => ipcRenderer.send('app:open', url),
+  showDataFile: () => ipcRenderer.send('app:showData'),
 })

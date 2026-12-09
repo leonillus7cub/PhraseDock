@@ -2,6 +2,7 @@
 //   A = category name   B = title (optional)   C = content text   D = colour (optional, e.g. #3b82f6)
 // A header row is optional. If the first row has column names (Category / Title / Content|Phrase|Text|Value / Color)
 // the columns are matched by name instead, so older exports and re-ordered sheets still import correctly.
+const fs = require('fs')
 const XLSX = require('xlsx')
 
 const clean = (v) => (v == null ? '' : String(v))
@@ -45,9 +46,19 @@ function parseRows(rows) {
   return out
 }
 
+// CSV files are decoded here (UTF-8, UTF-8 with BOM from "CSV UTF-8", or UTF-16 from "Unicode Text")
+// so emoji survive; xlsx/xls are read by the xlsx library, which already returns proper Unicode strings.
+function readCsvText(file) {
+  const buf = fs.readFileSync(file)
+  if (buf[0] === 0xff && buf[1] === 0xfe) return buf.toString('utf16le').slice(1)
+  if (buf[0] === 0xfe && buf[1] === 0xff) return Buffer.from(buf.subarray(2)).swap16().toString('utf16le')
+  const text = buf.toString('utf8')
+  return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
+}
+
 function readSheet(file) {
-  const wb = XLSX.readFile(file, { codepage: 65001 })
-  // header:1 -> raw rows; raw:false -> numbers/dates come out as the text Excel shows; blankrows kept out
+  const isCsv = /.(csv|txt)$/i.test(file)
+  const wb = isCsv ? XLSX.read(readCsvText(file), { type: 'string', raw: true }) : XLSX.readFile(file)
   return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, blankrows: false })
 }
 
