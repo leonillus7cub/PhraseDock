@@ -3,12 +3,133 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PhraseDock - one-click quick phrases for Telegram, WhatsApp, WeChat and more</title>
-<meta name="description" content="PhraseDock is a free desktop dock for Windows. Keep your reply phrases beside your chat app and send any of them with one click." />
-<meta property="og:title" content="PhraseDock" />
-<meta property="og:description" content="One-click quick phrases that dock beside Telegram, WhatsApp, WeChat and more." />
-<meta property="og:image" content="img/dock.png" />
-<link rel="icon" href="img/icon.png" />
+<title>PhraseDock - Free One-Click Quick Replies for Windows</title>
+<meta name="description" content="PhraseDock is a free, open-source Windows app that docks beside Telegram, WhatsApp, WeChat and your browser chats and sends saved replies with one click." />
+<meta name="author" content="Morm Borenn" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#0b111b" />
+<link rel="canonical" href="https://phrasedock.vercel.app/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="PhraseDock" />
+<meta property="og:url" content="https://phrasedock.vercel.app/" />
+<meta property="og:title" content="PhraseDock - Free One-Click Quick Replies for Windows" />
+<meta property="og:description" content="One-click quick replies that dock beside Telegram, WhatsApp, WeChat and your browser chats. Free and open source." />
+<meta property="og:image" content="https://phrasedock.vercel.app/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="PhraseDock panel with a list of quick reply phrases" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="PhraseDock - Free One-Click Quick Replies for Windows" />
+<meta name="twitter:description" content="One-click quick replies that dock beside Telegram, WhatsApp, WeChat and your browser chats." />
+<meta name="twitter:image" content="https://phrasedock.vercel.app/og.png" />
+<link rel="icon" type="image/png" href="img/icon.png" />
+<link rel="apple-touch-icon" href="img/icon.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PhraseDock",
+  "alternateName": "Phrase Dock",
+  "description": "PhraseDock is a free, open-source Windows app that docks beside Telegram, WhatsApp, WeChat and your browser chats and sends saved replies with one click.",
+  "url": "https://phrasedock.vercel.app/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "downloadUrl": "https://github.com/leonillus7cub/PhraseDock/releases/latest",
+  "installUrl": "https://github.com/leonillus7cub/PhraseDock/releases/latest",
+  "codeRepository": "https://github.com/leonillus7cub/PhraseDock",
+  "privacyPolicy": "https://phrasedock.vercel.app/privacy.html",
+  "image": "https://phrasedock.vercel.app/og.png",
+  "screenshot": [
+    "https://phrasedock.vercel.app/img/dock.png",
+    "https://phrasedock.vercel.app/img/settings.png"
+  ],
+  "inLanguage": [
+    "en",
+    "km",
+    "zh",
+    "fil",
+    "vi",
+    "th"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Morm Borenn",
+    "url": "https://github.com/leonillus7cub"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "PhraseDock",
+  "url": "https://phrasedock.vercel.app/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is PhraseDock really free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. PhraseDock is free and open source under the MIT licence. There are no accounts, no ads and no paid tier."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which chat apps does PhraseDock work with?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Telegram, WhatsApp, WeChat, WeCom, QQ, Qianniu, AliWangWang, DingTalk and Feishu / Lark work out of the box, plus the browsers Chrome, Edge, Firefox, Brave, Opera and Vivaldi. Turn on \"Any app\" in Settings to dock beside any other Windows program."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use it to reply to customers on a Facebook Page or Messenger?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Open the Page inbox or Messenger in your browser, click the reply box, then click a phrase. PhraseDock pastes it for you, and can press Enter too. An optional setting shows the panel only on chat and inbox pages."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does PhraseDock send my messages or data anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Your phrases and images are stored in a local file on your computer. The app has no telemetry and only contacts GitHub when you click Check for updates. See the privacy policy for details."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work on Mac or Linux?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not yet. PhraseDock currently supports Windows 10 and Windows 11 (64-bit)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does Windows say \"unknown publisher\"?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The installer is not code-signed yet, because code-signing certificates cost money. Click More info, then Run anyway. You can also build the app yourself from the source code on GitHub."
+      }
+    }
+  ]
+}
+</script>
 <style>
   :root {
     --bg: #0b111b; --panel: #121b29; --panel2: #1a2638; --line: #263449;
@@ -66,6 +187,7 @@
   ul.tick { list-style: none; padding: 0; } ul.tick li { padding: 5px 0 5px 28px; position: relative; color: var(--muted); }
   ul.tick li::before { content: "✓"; position: absolute; left: 0; color: var(--accent2); font-weight: 700; }
   details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  img { height: auto; }
   summary { cursor: pointer; font-weight: 600; } details p { margin-top: 8px; color: var(--muted); font-size: 14.5px; }
   footer { padding: 36px 0 60px; border-top: 1px solid rgba(38,52,73,.6); color: var(--muted); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
   @media (max-width: 820px) {
@@ -77,9 +199,9 @@
 <body>
 <div class="wrap">
   <header class="nav">
-    <a class="brand" href="#"><img src="img/icon.png" alt="" />PhraseDock</a>
+    <a class="brand" href="#"><img src="img/icon.png" width="28" height="28" alt="" />PhraseDock</a>
     <nav>
-      <a href="#features">Features</a><a href="#apps">Apps</a><a href="#install">Download</a><a href="#developers">Developers</a>
+      <a href="#features">Features</a><a href="#apps">Apps</a><a href="#install">Download</a><a href="#faq">FAQ</a><a href="#developers">Developers</a>
       <a href="https://github.com/leonillus7cub/PhraseDock">GitHub</a>
     </nav>
   </header>
@@ -88,14 +210,14 @@
     <div>
       <span class="pill">Free &middot; Open source &middot; Windows</span>
       <h1>Your reply phrases, <em>one click</em> from the chat.</h1>
-      <p class="lead">PhraseDock sits right beside Telegram, WhatsApp, WeChat and other chat apps. Click a phrase and it is typed into the conversation for you, so you stop retyping the same answers all day.</p>
+      <p class="lead">PhraseDock sits right beside Telegram, WhatsApp, WeChat, your browser and other chat apps. Click a phrase and it is typed into the conversation for you, so you stop retyping the same answers all day.</p>
       <div class="cta">
         <a class="btn primary js-download" href="https://github.com/leonillus7cub/PhraseDock/releases/latest">⬇ Download for Windows</a>
         <a class="btn" href="https://github.com/leonillus7cub/PhraseDock">★ View on GitHub</a>
       </div>
       <p class="small" id="dl-info">Windows 10 / 11 &middot; 64-bit &middot; installer is about 80 MB</p>
     </div>
-    <div class="shot"><img src="img/dock.png" alt="PhraseDock panel with a list of quick phrases" /></div>
+    <div class="shot"><img src="img/dock.png" width="720" height="1120" alt="PhraseDock panel with a list of quick reply phrases docked beside a chat app" fetchpriority="high" /></div>
   </div>
 </div>
 
@@ -127,9 +249,9 @@
 
 <section id="apps"><div class="wrap">
   <h2>Works with the apps you already use</h2>
-  <p class="sub">Docking and sending work with any Windows app. These are set up out of the box.</p>
+  <p class="sub">Docking and sending work with any Windows app, including web chats in your browser. These are set up out of the box.</p>
   <div class="apps">
-    <span>Telegram</span><span>WhatsApp</span><span>微信 WeChat</span><span>企业微信 WeCom</span><span>QQ</span><span>千牛 Qianniu</span><span>阿里旺旺</span><span>钉钉 DingTalk</span><span>飞书 Feishu / Lark</span><span>Chrome</span><span>Edge</span><span>Firefox</span><span class="more">+ Any app</span>
+    <span>Telegram</span><span>WhatsApp</span><span>微信 WeChat</span><span>企业微信 WeCom</span><span>QQ</span><span>千牛 Qianniu</span><span>阿里旺旺</span><span>钉钉 DingTalk</span><span>飞书 Feishu / Lark</span><span>Facebook Page inbox / Messenger</span><span>WhatsApp Web</span><span>Telegram Web</span><span>Chrome</span><span>Edge</span><span>Firefox</span><span>Brave</span><span>Opera</span><span class="more">+ Any app</span>
   </div>
 </div></section>
 
@@ -145,7 +267,7 @@
         <li>Start with Windows</li>
       </ul>
     </div>
-    <img src="img/settings.png" alt="PhraseDock settings window" />
+    <img src="img/settings.png" width="1640" height="1520" loading="lazy" alt="PhraseDock settings window with themes, languages and docking options" />
   </div>
 </div></section>
 
@@ -156,6 +278,16 @@
   <details><summary>Windows says "unknown publisher" (SmartScreen)</summary><p>The installer is not code-signed yet, because certificates cost money. Click <b>More info → Run anyway</b>. You can also build it yourself from the source below.</p></details>
   <details><summary>Where is my data stored?</summary><p>In a single JSON file in your user profile (<code>%APPDATA%\phrasedock</code>), with images in an <code>images</code> folder beside it. Nothing is uploaded anywhere.</p></details>
   <details><summary>A chat app is not docking</summary><p>PhraseDock recognises apps by their Windows process name. Turn on <b>Any app</b> in Settings → Dock, or open an issue with the app's name and we will add it.</p></details>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>Frequently asked questions</h2>
+  <details><summary>Is PhraseDock really free?</summary><p>Yes. PhraseDock is free and open source under the MIT licence. There are no accounts, no ads and no paid tier.</p></details>
+  <details><summary>Which chat apps does PhraseDock work with?</summary><p>Telegram, WhatsApp, WeChat, WeCom, QQ, Qianniu, AliWangWang, DingTalk and Feishu / Lark work out of the box, plus the browsers Chrome, Edge, Firefox, Brave, Opera and Vivaldi. Turn on &quot;Any app&quot; in Settings to dock beside any other Windows program.</p></details>
+  <details><summary>Can I use it to reply to customers on a Facebook Page or Messenger?</summary><p>Yes. Open the Page inbox or Messenger in your browser, click the reply box, then click a phrase. PhraseDock pastes it for you, and can press Enter too. An optional setting shows the panel only on chat and inbox pages.</p></details>
+  <details><summary>Does PhraseDock send my messages or data anywhere?</summary><p>No. Your phrases and images are stored in a local file on your computer. The app has no telemetry and only contacts GitHub when you click Check for updates. See the privacy policy for details.</p></details>
+  <details><summary>Does it work on Mac or Linux?</summary><p>Not yet. PhraseDock currently supports Windows 10 and Windows 11 (64-bit).</p></details>
+  <details><summary>Why does Windows say &quot;unknown publisher&quot;?</summary><p>The installer is not code-signed yet, because code-signing certificates cost money. Click More info, then Run anyway. You can also build the app yourself from the source code on GitHub.</p></details>
 </div></section>
 
 <section id="developers"><div class="wrap">
@@ -180,7 +312,7 @@ npm run dist</pre>
 
 <div class="wrap"><footer>
   <span>PhraseDock &middot; made with ♥ for people who answer the same questions all day.</span>
-  <span><a href="https://github.com/leonillus7cub/PhraseDock">GitHub</a> &middot; <a href="https://github.com/leonillus7cub/PhraseDock/issues">Report an issue</a> &middot; <a href="https://github.com/leonillus7cub/PhraseDock/releases">Releases</a> &middot; <a href="privacy.html">Privacy</a></span>
+  <span><a href="https://github.com/leonillus7cub/PhraseDock">GitHub</a> &middot; <a href="https://github.com/leonillus7cub/PhraseDock/issues">Report an issue</a> &middot; <a href="https://github.com/leonillus7cub/PhraseDock/releases">Releases</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="sitemap.xml">Sitemap</a></span>
 </footer></div>
 <script>
 // Point the download buttons at the installer of the newest GitHub release.

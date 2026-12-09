@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://phrasedock.vercel.app/sitemap.xml

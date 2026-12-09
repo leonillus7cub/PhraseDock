@@ -1,0 +1,5 @@
+Contact: https://github.com/leonillus7cub/PhraseDock/security/advisories/new
+Contact: https://github.com/leonillus7cub/PhraseDock/issues
+Expires: 2027-12-09T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://phrasedock.vercel.app/.well-known/security.txt
