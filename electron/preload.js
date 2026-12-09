@@ -34,6 +34,13 @@ contextBridge.exposeInMainWorld('api', {
   exportExcel: () => ipcRenderer.invoke('backup:exportExcel'),
   importExcel: () => ipcRenderer.invoke('backup:importExcel'),
   info: () => ipcRenderer.invoke('app:info'),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  installUpdate: (info) => ipcRenderer.invoke('update:install', info),
+  onUpdateProgress: (cb) => {
+    const h = (e, p) => cb(p)
+    ipcRenderer.on('update:progress', h)
+    return () => ipcRenderer.removeListener('update:progress', h)
+  },
   openLink: (url) => ipcRenderer.send('app:open', url),
   showDataFile: () => ipcRenderer.send('app:showData'),
 })

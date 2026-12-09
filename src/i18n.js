@@ -62,6 +62,12 @@ const dict = {
     tip5: 'Add images to a phrase with the picture button in the editor, or paste one with Ctrl+V.',
     tip6: 'Back up often: Backup tab, JSON for everything or Excel (A: category, B: title, C: content).',
     aboutTech: 'Technical info', showDataFile: 'Show data file', openSource: 'Free and open source.',
+    soundEffects: 'Click sound effects',
+    updChecking: 'Checking GitHub for a new version...', updUpToDate: 'You have the latest version',
+    updAvailable: 'New version available', updKeep: 'Your phrases, images and settings are kept.',
+    updInstall: 'Download and install', updDownloading: 'Downloading update', updVerifying: 'Verifying download',
+    updInstalling: 'Installing, PhraseDock will restart', updRestart: 'The app closes for a moment and reopens by itself.',
+    updFailed: 'Update failed:',
     themeSystem: 'Follow system', themeMidnight: 'Midnight (black)', themeNord: 'Nord', themeForest: 'Forest', themeRose: 'Rose', themeSepia: 'Sepia',
   },
   km: {

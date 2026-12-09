@@ -1,9 +1,10 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, reactive } from 'vue'
 import { state, saveSettings } from '../state'
 import { t } from '../i18n'
 import Check from '../components/Check.vue'
 import iconUrl from '../assets/icon.png'
+import { playSound } from '../sound'
 import { LANGUAGES } from '../locales'
 import { THEMES } from '../themes'
 
@@ -68,6 +69,24 @@ async function run(fn, doneWord) {
   else status.value = `${t(doneWord)} ${r.count ?? ''} ${r.count != null ? t('items') : ''}`.trim()
 }
 
+// ---------- Updates ----------
+const upd = reactive({ phase: '', info: null, percent: 0, error: '', busy: false })
+async function checkUpdate() {
+  Object.assign(upd, { phase: 'checking', error: '' })
+  const r = await api.checkUpdate()
+  if (r.error) return Object.assign(upd, { phase: 'error', error: t('updFailed') + ' ' + r.error })
+  if (r.available) Object.assign(upd, { phase: 'available', info: r })
+  else upd.phase = 'uptodate'
+}
+async function installUpdate() {
+  upd.busy = true
+  Object.assign(upd, { phase: 'downloading', percent: 0 })
+  const off = api.onUpdateProgress((p) => Object.assign(upd, { phase: p.phase, percent: p.percent }))
+  const r = await api.installUpdate(JSON.parse(JSON.stringify(upd.info)))
+  off()
+  if (r?.error) Object.assign(upd, { phase: 'error', error: t('updFailed') + ' ' + r.error, busy: false })
+}
+
 const info = ref({ version: '', dataFile: '', electron: '', chrome: '', node: '', platform: '' })
 api.info().then((i) => (info.value = i))
 
@@ -119,6 +138,7 @@ const btnCls = 'inline-flex items-center gap-2 rounded-md border border-line bg-
             <Check :model-value="s.showNumbers" :label="t('showNumbers')" @update:model-value="set('showNumbers', $event)" />
             <Check :model-value="s.boldNumbers" :label="t('boldNumbers')" @update:model-value="set('boldNumbers', $event)" />
             <Check :model-value="s.restoreClipboard" :label="t('restoreClipboard')" @update:model-value="set('restoreClipboard', $event)" />
+            <Check :model-value="s.soundEnabled" :label="t('soundEffects')" @update:model-value="set('soundEnabled', $event); $event && playSound('send', true)" />
             <Check :model-value="s.pressEnterAfterSend" :label="t('pressEnter')" @update:model-value="set('pressEnterAfterSend', $event)" />
             <Check :model-value="s.wrapList" :label="t('wrapList')" @update:model-value="set('wrapList', $event)" />
             <Check :model-value="s.categoryGrid" :label="t('categoryGrid')" @update:model-value="set('categoryGrid', $event)" />
@@ -255,8 +275,27 @@ const btnCls = 'inline-flex items-center gap-2 rounded-md border border-line bg-
           <section class="flex flex-wrap gap-2 text-[13px]">
             <button :class="btnCls" @click="api.openLink('https://phrasedock.vercel.app')">🌐 {{ t('aboutWebsite') }}</button>
             <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock')">⌥ {{ t('aboutGithub') }}</button>
-            <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock/releases/latest')">⬇ {{ t('aboutDownload') }}</button>
+            <button :class="btnCls" @click="checkUpdate" :disabled="upd.phase === 'checking' || upd.busy">⬇ {{ t('aboutDownload') }}</button>
             <button :class="btnCls" @click="api.openLink('https://github.com/leonillus7cub/PhraseDock/issues')">⚑ {{ t('aboutIssue') }}</button>
+          </section>
+
+          <!-- update status / progress -->
+          <section v-if="upd.phase" class="rounded-lg border border-line bg-panel p-4 text-[13px]">
+            <p v-if="upd.phase === 'checking'" class="flex items-center gap-2 text-muted"><span class="spin" />{{ t('updChecking') }}</p>
+            <p v-else-if="upd.phase === 'uptodate'" class="text-muted">✓ {{ t('updUpToDate') }} ({{ info.version }})</p>
+            <p v-else-if="upd.phase === 'error'" class="text-red-400">{{ upd.error }}</p>
+            <template v-else-if="upd.phase === 'available'">
+              <p class="font-medium">{{ t('updAvailable') }}: {{ upd.info.latest }} <span class="font-normal text-muted">({{ (upd.info.size / 1048576).toFixed(0) }} MB)</span></p>
+              <p class="mt-1 text-xs text-muted">{{ t('updKeep') }}</p>
+              <button :class="btnCls" class="mt-3 !border-accent !bg-accent/20" @click="installUpdate">⬇ {{ t('updInstall') }}</button>
+            </template>
+            <template v-else>
+              <p class="mb-2 flex items-center gap-2 font-medium"><span class="spin" />{{ upd.phase === 'downloading' ? t('updDownloading') : upd.phase === 'verifying' ? t('updVerifying') : t('updInstalling') }} <span class="font-normal text-muted">{{ Math.round(upd.percent) }}%</span></p>
+              <div class="h-2.5 overflow-hidden rounded-full bg-panel2">
+                <div class="bar h-full rounded-full bg-accent" :class="{ indet: upd.phase !== 'downloading' }" :style="{ width: upd.phase === 'downloading' ? upd.percent + '%' : '100%' }" />
+              </div>
+              <p v-if="upd.phase === 'installing'" class="mt-2 text-xs text-muted">{{ t('updRestart') }}</p>
+            </template>
           </section>
 
           <section class="rounded-lg border border-line bg-panel p-4 text-[13px]">

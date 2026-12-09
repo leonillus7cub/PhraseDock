@@ -103,3 +103,11 @@ textarea {
 .flash {
   animation: flash 0.45s ease-out;
 }
+
+/* update progress bar */
+.spin { width: 12px; height: 12px; border-radius: 9999px; border: 2px solid var(--color-line); border-top-color: var(--color-accent); animation: spin .8s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.bar { transition: width .15s ease-out; background-image: linear-gradient(90deg, transparent 0, rgb(255 255 255 / .28) 50%, transparent 100%); background-size: 200% 100%; animation: shine 1.2s linear infinite; }
+.bar.indet { animation: shine .8s linear infinite; }
+@keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .bar, .spin { animation: none; } }

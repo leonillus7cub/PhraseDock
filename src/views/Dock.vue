@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import { thumb } from '../images'
 import { COLORS } from '../colors'
 import Modal from '../components/Modal.vue'
+import { playSound } from '../sound'
 
 const api = window.api
 const activeId = ref(null)
@@ -95,6 +96,7 @@ function startWidthDrag(e) {
 
 // ---- sending: the front button ALWAYS sends; clicking the row follows the Settings choice
 function send(row) {
+  playSound('send', s.value.soundEnabled)
   api.send(row.text, row.image).then((r) => r?.error && flashToast(r.error, 2600))
   flashId.value = row.id
   setTimeout(() => (flashId.value = null), 450)
@@ -373,7 +375,7 @@ const rowStyle = (row) => ({
             : 'border-line bg-panel text-muted hover:bg-panel2 hover:text-ink'
         "
         :title="c.name"
-        @click="(activeId = c.id), (query = '')"
+        @click="(activeId = c.id), (query = ''), playSound('tab', s.value.soundEnabled)"
         @contextmenu.stop="(activeId = c.id), openMenu($event, { type: 'category', cat: c })"
       >
         {{ c.name }}

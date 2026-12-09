@@ -4,6 +4,7 @@ const fs = require('fs')
 const XLSX = require('xlsx')
 const { Store, uid } = require('./store')
 const { parseRows, readSheet, writeSheet } = require('./excel')
+const updater = require('./updater')
 const { Helper, listRunningApps } = require('./helper')
 
 if (!app.requestSingleInstanceLock()) app.quit()
@@ -585,12 +586,14 @@ function registerIpc() {
     try {
       const parsed = parseRows(readSheet(r.filePaths[0]))
       const cats = store.get().categories.map((c) => ({ ...c, phrases: [...c.phrases] }))
+      let count = 0
       for (const p of parsed) {
         let cat = cats.find((c) => c.name === p.category)
         if (!cat) cats.push((cat = { id: uid(), name: p.category, phrases: [] }))
+        if (cat.phrases.some((x) => x.text === p.text && (x.title || '') === p.title)) continue // already there
         cat.phrases.push({ id: uid(), text: p.text, title: p.title, color: p.color, image: '' })
+        count++
       }
-      const count = parsed.length
       store.update({ categories: cats })
       broadcast('data:changed', store.get())
       return { ok: true, count }
@@ -632,6 +635,16 @@ function registerIpc() {
   const LINKS = ['https://phrasedock.vercel.app', 'https://github.com/leonillus7cub/PhraseDock']
   ipcMain.on('app:open', (e, url) => {
     if (typeof url === 'string' && LINKS.some((l) => url === l || url.startsWith(l + '/'))) shell.openExternal(url)
+  })
+  ipcMain.handle('update:check', async () => {
+    try { return await updater.check() } catch (err) { return { error: err.message } }
+  })
+  ipcMain.handle('update:install', async (e, info) => {
+    try {
+      return await updater.install(info, (p) => e.sender.send('update:progress', p))
+    } catch (err) {
+      return { error: err.message }
+    }
   })
   ipcMain.on('app:showData', () => shell.showItemInFolder(store.file))
 }

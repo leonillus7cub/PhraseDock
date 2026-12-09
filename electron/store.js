@@ -27,6 +27,7 @@ const DEFAULT_SETTINGS = {
   hotkeysGlobal: false,
   hotkeysPreview: false,
   pressEnterAfterSend: false,
+  soundEnabled: true, // soft click sound when a phrase is sent
   wrapList: false, // false = one line per phrase with ellipsis
 }
 

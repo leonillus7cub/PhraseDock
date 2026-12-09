@@ -43,6 +43,7 @@ export const extra = {
     wrapList: '在列表中显示完整话术（长文本换行）', sortHint: '拖动行以排序。', done: '完成',
     imageLabel: '[图片]', addImage: '添加图片（或按 Ctrl+V 粘贴）', removeImage: '移除图片', imageFail: '无法读取该图片。',
     copied: '已复制',
+    soundEffects: '点击音效', updChecking: '正在检查新版本…', updUpToDate: '已是最新版本', updAvailable: '发现新版本', updKeep: '你的话术、图片和设置会保留。', updInstall: '下载并安装', updDownloading: '正在下载更新', updVerifying: '正在校验', updInstalling: '正在安装，应用将重启', updRestart: '应用会短暂关闭后自动重新打开。', updFailed: '更新失败：',
     aboutTagline: '一键发送常用话术，停靠在聊天软件旁边。', aboutWebsite: '网站', aboutGithub: 'GitHub', aboutDownload: '检查更新', aboutIssue: '反馈问题', aboutTips: '使用提示', aboutTech: '技术信息', showDataFile: '显示数据文件', openSource: '免费开源。',
     dangerZone: '危险区域', wipeTitle: '删除所有内容', wipeDesc: '永久删除所有分类、话术和图片，设置会保留。此操作无法撤销——如有需要请先导出备份。', wipeButton: '删除所有内容…', wipeType: '输入 DELETE 以确认', wipeConfirm: '删除全部', wipeDone: '已删除所有内容。',
   },
