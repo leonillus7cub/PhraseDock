@@ -90,10 +90,10 @@
       <h1>Your reply phrases, <em>one click</em> from the chat.</h1>
       <p class="lead">PhraseDock sits right beside Telegram, WhatsApp, WeChat and other chat apps. Click a phrase and it is typed into the conversation for you, so you stop retyping the same answers all day.</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/leonillus7cub/PhraseDock/releases/latest">⬇ Download for Windows</a>
+        <a class="btn primary js-download" href="https://github.com/leonillus7cub/PhraseDock/releases/latest">⬇ Download for Windows</a>
         <a class="btn" href="https://github.com/leonillus7cub/PhraseDock">★ View on GitHub</a>
       </div>
-      <p class="small">Windows 10 / 11 &middot; 64-bit &middot; installer is about 80 MB</p>
+      <p class="small" id="dl-info">Windows 10 / 11 &middot; 64-bit &middot; installer is about 80 MB</p>
     </div>
     <div class="shot"><img src="img/dock.png" alt="PhraseDock panel with a list of quick phrases" /></div>
   </div>
@@ -152,7 +152,7 @@
 <section id="install"><div class="wrap">
   <h2>Download &amp; install</h2>
   <p class="sub">Grab the latest installer from the Releases page, run it, and choose an install folder.</p>
-  <div class="cta"><a class="btn primary" href="https://github.com/leonillus7cub/PhraseDock/releases/latest">⬇ Latest release</a></div>
+  <div class="cta"><a class="btn primary js-download" href="https://github.com/leonillus7cub/PhraseDock/releases/latest">⬇ Latest release</a></div>
   <details><summary>Windows says "unknown publisher" (SmartScreen)</summary><p>The installer is not code-signed yet, because certificates cost money. Click <b>More info → Run anyway</b>. You can also build it yourself from the source below.</p></details>
   <details><summary>Where is my data stored?</summary><p>In a single JSON file in your user profile (<code>%APPDATA%\phrasedock</code>), with images in an <code>images</code> folder beside it. Nothing is uploaded anywhere.</p></details>
   <details><summary>A chat app is not docking</summary><p>PhraseDock recognises apps by their Windows process name. Turn on <b>Any app</b> in Settings → Dock, or open an issue with the app's name and we will add it.</p></details>
@@ -182,5 +182,26 @@ npm run dist</pre>
   <span>PhraseDock &middot; made with ♥ for people who answer the same questions all day.</span>
   <span><a href="https://github.com/leonillus7cub/PhraseDock">GitHub</a> &middot; <a href="https://github.com/leonillus7cub/PhraseDock/issues">Report an issue</a> &middot; <a href="https://github.com/leonillus7cub/PhraseDock/releases">Releases</a></span>
 </footer></div>
+<script>
+// Point the download buttons at the installer of the newest GitHub release.
+// If the lookup fails (offline, rate limit, no release yet) the buttons keep linking to the Releases page.
+(function () {
+  var repo = 'leonillus7cub/PhraseDock';
+  fetch('https://api.github.com/repos/' + repo + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (rel) {
+      var asset = (rel.assets || []).filter(function (a) { return /.exe$/i.test(a.name); })[0];
+      if (!asset) return;
+      document.querySelectorAll('.js-download').forEach(function (a) {
+        a.href = asset.browser_download_url;
+        a.setAttribute('download', '');
+      });
+      var mb = Math.round(asset.size / 1048576);
+      var info = document.getElementById('dl-info');
+      if (info) info.innerHTML = 'Version ' + String(rel.tag_name).replace(/^v/, '') + ' &middot; Windows 10 / 11 &middot; 64-bit &middot; ' + mb + ' MB';
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>
