@@ -29,3 +29,7 @@ Stack: Electron 33, Vue 3, Vite 6, Tailwind CSS v4. `electron/` is the main proc
 The site is the static folder `docs/`, hosted on Vercel at https://phrasedock.vercel.app. Redeploy it with `npx vercel deploy --prod` from a copy of `docs/`.
 
 Upload the installer from `release/PhraseDock Setup <version>.exe` as an asset of a GitHub Release so the Download button works.
+
+## License
+
+[MIT](LICENSE) © Morm Borenn

@@ -49,5 +49,8 @@
     "vite": "^6.0.0",
     "vue": "^3.5.0",
     "wait-on": "^8.0.0"
-  }
+  },
+  "license": "MIT",
+  "author": "Morm Borenn",
+  "homepage": "https://phrasedock.vercel.app"
 }
