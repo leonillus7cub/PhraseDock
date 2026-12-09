@@ -1,0 +1,59 @@
+# Builds the Windows installer on GitHub when a version tag (v*) is pushed.
+# Signing: once SignPath Foundation approves the project (see SIGNING.md), set the repository
+# variable SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN; the signing step then switches
+# on by itself. Until then the installer is built and published unsigned.
+name: Build and release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run dist
+
+      - name: Upload unsigned installer
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-unsigned
+          path: release/*.exe
+
+      - name: Sign with SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: phrasedock
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Attach installer to the GitHub release
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DIR=release
+          if [ -d signed ] && [ -n "$(ls signed/*.exe 2>/dev/null)" ]; then DIR=signed; fi
+          FILE=$(find "$DIR" -maxdepth 1 -name '*.exe' | head -n 1)
+          TAG="${GITHUB_REF_NAME}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "PhraseDock ${TAG#v}" --generate-notes
+          gh release upload "$TAG" "$FILE" --clobber
