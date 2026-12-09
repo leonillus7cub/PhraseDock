@@ -69,6 +69,8 @@ const dict = {
     updInstalling: 'Installing, PhraseDock will restart', updRestart: 'The app closes for a moment and reopens by itself.',
     updFailed: 'Update failed:',
     searchEmoji: 'Search emoji', recentEmoji: 'Recent', noRecent: 'No recent emoji yet', noResults: 'No emoji found',
+    browserChatOnly: 'In browsers, show only on chat pages',
+    browserChatHint: 'Works in Chrome, Edge, Firefox, Brave, Opera and more. When on, the panel appears for tabs like Facebook / Messenger / Inbox / WhatsApp Web / Telegram Web / Gmail, and hides on other sites.',
     themeSystem: 'Follow system', themeMidnight: 'Midnight (black)', themeNord: 'Nord', themeForest: 'Forest', themeRose: 'Rose', themeSepia: 'Sepia',
   },
   km: {

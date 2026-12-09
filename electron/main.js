@@ -171,6 +171,8 @@ function put(win, bounds) {
 //                     false means "outside it" (hugging an app window)
 //   null              the app in front is not one of ours -> hide everything
 //   undefined         can't tell right now (our own window is in front) -> change nothing
+const BROWSER_PROCS = ['chrome', 'msedge', 'firefox', 'brave', 'opera', 'vivaldi', 'chromium', 'bitbrowser']
+const CHAT_TITLE = /messenger|facebook|meta business|business suite|inbox|whatsapp|telegram|instagram|zalo|line|wechat|tiktok|shopee|lazada|gmail|outlook|slack|discord|chat|message|mail/i
 async function anchor() {
   const apps = store.settings.dockApps.filter((a) => a.enabled).map((a) => a.name)
   if (!apps.length) return { rect: screen.getPrimaryDisplay().workArea, inside: true }
@@ -179,6 +181,8 @@ async function anchor() {
   if (fg.pid === process.pid) return undefined
   // '*' = universal attach: follow whatever app is in front, except the desktop / taskbar / start menu
   const SHELL = ['explorer', 'searchhost', 'startmenuexperiencehost', 'shellexperiencehost', 'searchapp', 'lockapp']
+  // browsers can be limited to chat-looking pages (tab title is part of the window title)
+  if (store.settings.browserChatOnly && BROWSER_PROCS.includes(fg.proc) && !CHAT_TITLE.test(fg.title || '')) return null
   const matches = apps.includes(fg.proc) || (apps.includes('*') && !SHELL.includes(fg.proc))
   if (!matches) return null
   lastTargetHwnd = fg.hwnd

@@ -16,6 +16,7 @@ public class W {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
@@ -58,7 +59,10 @@ while (($line = [Console]::In.ReadLine()) -ne $null) {
       $r = New-Object W+RECT
       # DWMWA_EXTENDED_FRAME_BOUNDS (9) = the visible edges, without Windows 11's invisible resize border
       if ([W]::DwmGetWindowAttribute($h, 9, [ref]$r, 16) -ne 0) { [void][W]::GetWindowRect($h, [ref]$r) }
-      [Console]::Out.WriteLine("$lastName|$procId|$($r.L)|$($r.T)|$($r.R)|$($r.B)|$($h.ToInt64())")
+      $sb = New-Object System.Text.StringBuilder 256
+      [void][W]::GetWindowText($h, $sb, 256)
+      $title = $sb.ToString().Replace("|", " ")
+      [Console]::Out.WriteLine("$lastName|$procId|$($r.L)|$($r.T)|$($r.R)|$($r.B)|$($h.ToInt64())|$title")
     }
     else { [Console]::Out.WriteLine('?') }
   } catch { [Console]::Out.WriteLine('err') }
@@ -111,12 +115,13 @@ class Helper {
 
   async foreground() {
     const line = await this.call('fg')
-    const [proc, pid, l, t, r, b, hwnd] = line.split('|')
+    const [proc, pid, l, t, r, b, hwnd, ...rest] = line.split('|')
     if (b === undefined) return null
     return {
       proc: (proc || '').toLowerCase(),
       pid: Number(pid),
       hwnd,
+      title: rest.join(' '),
       rect: { x: +l, y: +t, width: +r - +l, height: +b - +t },
     }
   }

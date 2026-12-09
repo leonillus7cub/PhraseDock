@@ -205,6 +205,10 @@ const btnCls = 'inline-flex items-center gap-2 rounded-md border border-line bg-
             </div>
           </div>
           <p class="px-1 text-xs text-muted">{{ t('dockHint') }}</p>
+          <div class="rounded-lg border border-line bg-panel p-3 text-[13px]">
+            <Check :model-value="s.browserChatOnly" :label="t('browserChatOnly')" @update:model-value="set('browserChatOnly', $event)" />
+            <p class="mt-1 pl-7 text-xs text-muted">{{ t('browserChatHint') }}</p>
+          </div>
 
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <button class="rounded bg-panel2 px-2.5 py-1.5 hover:border-accent" @click="allApps(() => true)">{{ t('selectAll') }}</button>
