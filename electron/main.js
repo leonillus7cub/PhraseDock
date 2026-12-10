@@ -18,7 +18,10 @@ let hotkeysOn = false
 let lastB = new WeakMap()
 let open = true // is the panel expanded (true) or collapsed to the » tab (false)?
 let handleSide = ''
-let trayShown = false // panel opened from the tray while no chat app is in front: park it at the screen edge
+let trayShown = false // panel opened (tray or tab) while no chat app is in front: keep it showing
+let trayHidden = false // hidden from the tray: show nothing until a chat app is in front again
+let away = false // no chat app is in front, so the tab waits where we last docked
+let lastAnchor = null
 let menuOpen = false // a native right-click menu is showing: Windows moves the foreground, don't treat that as 'left the app'
 let missTicks = 0 // consecutive ticks where the front app wasn't one of ours
 let lastTargetHwnd = '' // the chat app window we were last docked to
@@ -81,6 +84,8 @@ function createHandle() {
     focusable: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   })
+  // highest level: also above the taskbar and ordinary always-on-top windows
+  handle.setAlwaysOnTop(true, 'screen-saver')
   load(handle, 'handle')
   handle.on('closed', () => (handle = null))
 }
@@ -120,6 +125,7 @@ function openSettings(tab) {
 function showDock() {
   if (!dock) return
   open = true
+  trayHidden = false
   if (dock.isMinimized()) dock.restore()
   if (store.settings.dockPosition === 'off') dock.showInactive()
   else tick()
@@ -132,12 +138,15 @@ function showFromTray() {
   if (!dock) return
   open = true
   trayShown = true
+  trayHidden = false
+  lastAnchor = null // opened from the tray: park at the screen edge
   if (dock.isMinimized()) dock.restore()
   if (store.settings.dockPosition === 'off') dock.showInactive()
   else tick()
 }
 function hideFromTray() {
   trayShown = false
+  trayHidden = true
   open = false
   dock?.hide()
   handle?.hide()
@@ -169,7 +178,7 @@ function put(win, bounds) {
 // Where should we attach? Returns:
 //   { rect, inside }  rect in DIP. inside=true means "inside this rect" (screen edge),
 //                     false means "outside it" (hugging an app window)
-//   null              the app in front is not one of ours -> hide everything
+//   null              the app in front is not one of ours -> hide the panel, keep the tab
 //   undefined         can't tell right now (our own window is in front) -> change nothing
 const BROWSER_PROCS = ['chrome', 'msedge', 'firefox', 'brave', 'opera', 'vivaldi', 'chromium', 'bitbrowser']
 const CHAT_TITLE = /messenger|facebook|meta business|business suite|inbox|whatsapp|telegram|instagram|zalo|line|wechat|tiktok|shopee|lazada|gmail|outlook|slack|discord|chat|message|mail/i
@@ -195,24 +204,42 @@ function pushHandleSide(side) {
   handle.webContents.send('handle:side', { side, open })
 }
 
+// Windows can leave a window flagged "always on top" while it actually sits behind normal windows,
+// and another topmost window can cover it. Switching the flag off and on re-inserts the tab at the top.
+// None of these calls take keyboard focus.
+function raiseHandle() {
+  handle.setAlwaysOnTop(false)
+  handle.setAlwaysOnTop(true, 'screen-saver')
+  handle.moveTop()
+}
+
 async function tick() {
   if (!dock || dock.isDestroyed() || !handle) return
   const s = store.settings
   syncHotkeys()
   if (s.dockPosition === 'off') return handle.hide() // free-floating panel, no tab
   if (menuOpen) return
+  if (handle.isVisible()) raiseHandle()
   let a = await anchor()
   if (a === undefined) return
-  if (a === null && trayShown) a = { rect: screen.getPrimaryDisplay().workArea, inside: true }
-  else if (a) trayShown = false // a chat app is in front again: normal docking takes over
-  if (a === null) {
+  away = a === null
+  if (away) {
     // brief focus changes (menus, alt-tab flicker, taskbar) shouldn't make the panel blink away
-    if (++missTicks < 2) return
-    dock.hide()
-    handle.hide()
-    return
+    if (!trayShown && ++missTicks < 2) return
+    if (trayHidden) {
+      dock.hide()
+      handle.hide()
+      return
+    }
+    a = lastAnchor || { rect: screen.getPrimaryDisplay().workArea, inside: true }
+  } else {
+    lastAnchor = a
+    trayShown = false // a chat app is in front again: normal docking takes over
+    trayHidden = false
+    missTicks = 0
   }
-  missTicks = 0
+  // in another app the panel shows only if you asked for it there; otherwise just the tab
+  const expanded = open && (!away || trayShown)
   const side = s.dockPosition
   pushHandleSide(side)
   const left = side === 'left'
@@ -220,7 +247,7 @@ async function tick() {
   const clamp = (x, w) => Math.min(Math.max(x, wa.x), wa.x + wa.width - w)
   const r = a.rect
 
-  if (open) {
+  if (expanded) {
     handle.hide()
     const w = dock.getBounds().width
     const x = a.inside ? (left ? r.x : r.x + r.width - w) : left ? r.x - w : r.x + r.width
@@ -230,7 +257,10 @@ async function tick() {
     dock.hide()
     const x = a.inside ? (left ? r.x : r.x + r.width - HANDLE_W) : left ? r.x - HANDLE_W : r.x + r.width
     put(handle, { x: clamp(x, HANDLE_W), y: r.y + 36, width: HANDLE_W, height: HANDLE_H })
-    if (!handle.isVisible()) handle.showInactive()
+    if (!handle.isVisible()) {
+      handle.showInactive()
+      raiseHandle()
+    }
   }
 }
 
@@ -480,7 +510,9 @@ function registerIpc() {
     BrowserWindow.fromWebContents(e.sender)?.minimize()
   })
   ipcMain.on('dock:toggle', () => {
-    open = !open
+    // in another app the tab can be showing while `open` is still true: a click must open, not close
+    if (away && !trayShown) open = trayShown = true
+    else open = !open
     tick()
   })
   // drag the panel's outer edge: renderer sends the wanted width, we resize and re-dock at once

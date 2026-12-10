@@ -8,7 +8,7 @@ A free quick-phrase dock for Windows. Keep your reply phrases beside Telegram, W
 
 ## Features
 - One-click send: pastes the phrase into the chat box, optionally presses Enter
-- Docks beside the chat window (left or right) and hides when you switch apps; tray icon to show/hide
+- Docks beside the chat window (left or right); in other apps the panel tucks away but its tab stays on top; tray icon to show/hide
 - Text and image phrases, categories, colours, drag-to-sort, right-click menu
 - F1–F10 hotkeys, `{date}` `{time}` `{clipboard}` variables
 - 6 languages, 8 themes, JSON / Excel backup
