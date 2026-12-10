@@ -16,6 +16,7 @@ public class W {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
@@ -62,7 +63,9 @@ while (($line = [Console]::In.ReadLine()) -ne $null) {
       $sb = New-Object System.Text.StringBuilder 256
       [void][W]::GetWindowText($h, $sb, 256)
       $title = $sb.ToString().Replace("|", " ")
-      [Console]::Out.WriteLine("$lastName|$procId|$($r.L)|$($r.T)|$($r.R)|$($r.B)|$($h.ToInt64())|$title")
+      # a popup (right-click menu, dropdown) is a tool window (ex-style 0x80) without a title bar (0xC00000)
+      $popup = [int]((([W]::GetWindowLong($h, -20) -band 0x80) -ne 0) -and (([W]::GetWindowLong($h, -16) -band 0xC00000) -ne 0xC00000))
+      [Console]::Out.WriteLine("$lastName|$procId|$($r.L)|$($r.T)|$($r.R)|$($r.B)|$($h.ToInt64())|$popup|$title")
     }
     else { [Console]::Out.WriteLine('?') }
   } catch { [Console]::Out.WriteLine('err') }
@@ -115,12 +118,13 @@ class Helper {
 
   async foreground() {
     const line = await this.call('fg')
-    const [proc, pid, l, t, r, b, hwnd, ...rest] = line.split('|')
+    const [proc, pid, l, t, r, b, hwnd, popup, ...rest] = line.split('|')
     if (b === undefined) return null
     return {
       proc: (proc || '').toLowerCase(),
       pid: Number(pid),
       hwnd,
+      popup: popup === '1',
       title: rest.join(' '),
       rect: { x: +l, y: +t, width: +r - +l, height: +b - +t },
     }

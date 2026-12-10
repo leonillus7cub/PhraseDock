@@ -180,6 +180,7 @@ function put(win, bounds) {
 //                     false means "outside it" (hugging an app window)
 //   null              the app in front is not one of ours -> hide the panel, keep the tab
 //   undefined         can't tell right now (our own window is in front) -> change nothing
+//   'popup'           another app's right-click menu is in front -> get the tab out of its way
 const BROWSER_PROCS = ['chrome', 'msedge', 'firefox', 'brave', 'opera', 'vivaldi', 'chromium', 'bitbrowser']
 const CHAT_TITLE = /messenger|facebook|meta business|business suite|inbox|whatsapp|telegram|instagram|zalo|line|wechat|tiktok|shopee|lazada|gmail|outlook|slack|discord|chat|message|mail/i
 async function anchor() {
@@ -188,6 +189,8 @@ async function anchor() {
   const fg = await helper.foreground()
   if (!fg) return undefined
   if (fg.pid === process.pid) return undefined
+  // a menu is not the app's window: docking to it would put the tab beside (and over) the menu
+  if (fg.popup) return 'popup'
   // '*' = universal attach: follow whatever app is in front, except the desktop / taskbar / start menu
   const SHELL = ['explorer', 'searchhost', 'startmenuexperiencehost', 'shellexperiencehost', 'searchapp', 'lockapp']
   // browsers can be limited to chat-looking pages (tab title is part of the window title)
@@ -219,8 +222,10 @@ async function tick() {
   syncHotkeys()
   if (s.dockPosition === 'off') return handle.hide() // free-floating panel, no tab
   if (menuOpen) return
-  if (handle.isVisible()) raiseHandle()
   let a = await anchor()
+  if (a === 'popup') return handle.hide() // the panel stays where it is
+  // only after the popup check, or the tab would jump in front of the menu
+  if (handle.isVisible()) raiseHandle()
   if (a === undefined) return
   away = a === null
   if (away) {
